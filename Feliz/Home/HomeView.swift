@@ -79,7 +79,7 @@ struct HomeView: View {
             Button(action: {
                 showingDiarySheet = true
             }) {
-                Image(systemName: "moon.stars.fill")
+                Image(systemName: "pencil")
                     .font(.system(size: 24, weight: .bold))
                     .foregroundColor(.white)
                     .padding(18)
@@ -114,7 +114,7 @@ struct DiarySheetView: View {
                 .frame(width: 40, height: 5)
                 .padding(.top, 10)
             
-            Text("🌙 今日の振り返り")
+            Text("今日の振り返り")
                 .font(.title2)
                 .bold()
             

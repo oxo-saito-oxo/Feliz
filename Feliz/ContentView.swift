@@ -26,16 +26,11 @@ struct ContentView: View {
                 .tabItem {
                     Image(systemName: "clock")
                 }.tag(2)
-            Text("ToDo画面(仮)")
-                .tabItem {
-                    Image(systemName: "list.bullet")
-                }
-                .tag(3)
             Text("設定画面(仮)")
                 .tabItem {
                     Image(systemName: "gear")
                 }
-                .tag(4)
+                .tag(3)
         }
         .accentColor(.accent)
     }
