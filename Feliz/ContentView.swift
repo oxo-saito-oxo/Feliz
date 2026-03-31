@@ -17,14 +17,14 @@ struct ContentView: View {
                     Image(systemName: "house")
                 }
                 .tag(0)
+            PomodoroView()
+                .tabItem {
+                    Image(systemName: "clock")
+                }
+                .tag(1)
             Text("スタンプ画面(仮)")
                 .tabItem {
                     Image(systemName: "paintbrush")
-                }
-                .tag(1)
-            Text("タイマー画面(仮)")
-                .tabItem {
-                    Image(systemName: "clock")
                 }.tag(2)
             Text("設定画面(仮)")
                 .tabItem {
