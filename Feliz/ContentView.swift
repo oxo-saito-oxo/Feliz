@@ -22,9 +22,9 @@ struct ContentView: View {
                     Image(systemName: "clock")
                 }
                 .tag(1)
-            Text("スタンプ画面(仮)")
+            TrophyView()
                 .tabItem {
-                    Image(systemName: "paintbrush")
+                    Image(systemName: "trophy")
                 }.tag(2)
             Text("設定画面(仮)")
                 .tabItem {
