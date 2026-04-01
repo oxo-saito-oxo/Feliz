@@ -26,7 +26,7 @@ struct ContentView: View {
                 .tabItem {
                     Image(systemName: "trophy")
                 }.tag(2)
-            Text("設定画面(仮)")
+            SettingView()
                 .tabItem {
                     Image(systemName: "gear")
                 }
