@@ -1,21 +1,32 @@
-//
-//  TrophyView.swift
-//  Feliz
-//
-//  Created by saito manaka on 2026/03/31.
-//
-
 import SwiftUI
+import SwiftData
 
 struct TrophyView: View {
-    @State private var totalStamps: Int = 13
-    @State private var monthlyStamps: Int = 13
-    @State private var currentCardStamps: Int = 3
+    
+    @Query private var allRecords: [DailyRecord]
+    @Query private var allRewards: [EarnedReward]
+    
+    var totalLifetimeStamps: Int {
+        return allRecords.filter { $0.isGoalAchieved }.count
+    }
+    
+    var totalSpentCards: Int {
+        return allRewards.reduce(0) { sum, reward in sum + reward.cost }
+    }
+    
+    var spendableStamps: Int {
+        return totalLifetimeStamps - (totalSpentCards * 10)
+    }
+    
+    var currentCardStamps: Int {
+        return spendableStamps % 10
+    }
     
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 30) {
+                    
                     Text("スタンプカード")
                         .font(.title)
                         .bold()
@@ -38,66 +49,78 @@ struct TrophyView: View {
                                 }
                             }
                             
-                            Divider() // 区切り線
+                            Divider()
                                 .padding(.horizontal, 10)
                             
-                            Text("スタンプ10個で500円のご褒美！")
-                                .font(.caption)
-                                .foregroundColor(.gray)
                         }
                         .padding(25)
                     }
                     .padding(.horizontal, 20)
                     
-                    VStack(spacing: 20) {
-                        Text("全体のスタンプの累計: \(totalStamps)個")
-                            .font(.headline)
-                            .foregroundColor(.text)
+                    VStack(spacing: 24) {
+                        
+                        HStack {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("💳 今使えるスタンプ（貯金）")
+                                    .font(.caption)
+                                    .fontWeight(.bold)
+                                    .foregroundColor(.accentColor)
+                                
+                                Text("\(spendableStamps) 個")
+                                    .font(.system(size: 32, weight: .black))
+                                    .foregroundColor(.text)
+                            }
+                            
+                            Spacer()
+                            
+                            VStack(alignment: .trailing, spacing: 4) {
+                                Text("全体の累計（歴史）")
+                                    .font(.caption)
+                                    .foregroundColor(.gray)
+                                
+                                Text("\(totalLifetimeStamps) 個")
+                                    .font(.title3)
+                                    .fontWeight(.bold)
+                                    .foregroundColor(.gray)
+                            }
+                        }
+                        .padding(.bottom, 5)
                         
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
-                                Text("🥈 1,500円のご褒美まで")
+                                Text("🥈 💳3枚（1,500円）のご褒美まで")
                                     .font(.subheadline)
                                     .fontWeight(.bold)
-                                
                                 Spacer()
-                                
-                                Text("\(totalStamps) / 30")
+                                Text("\(spendableStamps) / 30")
                                     .font(.subheadline)
                                     .foregroundColor(.gray)
                             }
-                            
-                            ProgressView(value: Double(min(totalStamps, 30)), total: 30)
-                                .tint(Color.accent)
+                            ProgressView(value: Double(min(spendableStamps, 30)), total: 30)
+                                .tint(Color.accentColor)
                                 .scaleEffect(x: 1, y: 2, anchor: .center)
                         }
                         
-                        
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
-                                Text("🥇 10,000円のご褒美まで")
+                                Text("🥇 💳18枚（10,000円）のご褒美まで")
                                     .font(.subheadline)
                                     .fontWeight(.bold)
-                                
                                 Spacer()
-                                
-                                
-                                Text("\(totalStamps) / 180")
+                                Text("\(spendableStamps) / 180")
                                     .font(.subheadline)
                                     .foregroundColor(.gray)
                             }
-                            ProgressView(value: Double(min(totalStamps, 180)), total: 180)
+                            ProgressView(value: Double(min(spendableStamps, 180)), total: 180)
                                 .tint(Color.condition5)
                                 .scaleEffect(x: 1, y: 2, anchor: .center)
                         }
                     }
-                    
-                    .padding()
+                    .padding(20)
                     .background(Color.white)
                     .cornerRadius(15)
                     .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 5)
                     .padding(.horizontal, 20)
-                    
                     
                     NavigationLink(destination: RewardGalleryView()) {
                         HStack(spacing: 12) {
@@ -130,7 +153,6 @@ struct TrophyView: View {
         }
     }
 }
-
 
 struct StampCircle: View {
     let index: Int

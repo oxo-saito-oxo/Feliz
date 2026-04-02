@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct FelizApp: App {
@@ -13,5 +14,6 @@ struct FelizApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: [HabitRule.self, DailyRecord.self, EarnedReward.self, PomodoroLog.self])
     }
 }

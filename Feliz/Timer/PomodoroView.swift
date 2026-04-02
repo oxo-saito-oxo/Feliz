@@ -1,20 +1,25 @@
 import SwiftUI
+import SwiftData
 import AudioToolbox
 import AVFoundation
 
 struct PomodoroView: View {
-    @State private var currentCondition: Int = 5
-    @State private var timeRemaining: Int = 25 * 60
+    @AppStorage("todayCondition") private var todayCondition: Int = 5
+    
+    @Environment(\.modelContext) private var context
+    @Query(sort: \PomodoroLog.date, order: .reverse) private var dbLaps: [PomodoroLog]
+    
+    @State private var timeRemaining: Int = 0
     @State private var isRunning: Bool = false
     @State private var audioPlayer: AVAudioPlayer?
     @State private var isBreakTime: Bool = false
     
-    @State private var laps: [String] = [
-        "1セット 2026/3/29 09:30~",
-        "2セット 2026/3/29 10:30~"
-    ]
-    
     let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    
+    var todaysLogsArray: [PomodoroLog] {
+        let todaysLogs = dbLaps.filter { Calendar.current.isDateInToday($0.date) }.reversed()
+        return Array(todaysLogs)
+    }
     
     var body: some View {
         VStack(spacing: 40) {
@@ -23,8 +28,7 @@ struct PomodoroView: View {
                     .font(.headline)
                     .foregroundColor(isBreakTime ? .accentColor : .text)
                 
-                let workMinutes = getWorkMinutes(for: currentCondition)
-                Text("\(workMinutes)分 + 休憩5分 × 12セット")
+                Text("\(getWorkMinutes(for: todayCondition))分 + 休憩5分")
                     .font(.subheadline)
                     .foregroundColor(.gray)
             }
@@ -53,20 +57,19 @@ struct PomodoroView: View {
                 Button(action: {
                     if isBreakTime {
                         isBreakTime = false
-                        timeRemaining = getWorkMinutes(for: currentCondition) * 60
+                        timeRemaining = getWorkMinutes(for: todayCondition) * 60
                         isRunning = false
                         AudioServicesPlaySystemSound(1309)
                     } else {
+                        // 【作業終了（休憩突入）の処理】
                         isBreakTime = true
                         timeRemaining = 5 * 60
                         isRunning = true
                         
-                        let formatter = DateFormatter()
-                        formatter.dateFormat = "yyyy/MM/dd HH:mm"
-                        
-                        let timeText = formatter.string(from: Date())
-                        
-                        laps.insert("\(laps.count + 1)セット \(timeText)〜", at: 0)
+                        let workMins = getWorkMinutes(for: todayCondition)
+                        let newLog = PomodoroLog(date: Date(), durationMinutes: workMins)
+                        context.insert(newLog)
+                        try? context.save()
                         
                         playSound(soundName: "木琴", type: "mp3")
                     }
@@ -90,10 +93,11 @@ struct PomodoroView: View {
                 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        ForEach(laps, id: \.self) { lap in
+                        ForEach(Array(todaysLogsArray.enumerated()).reversed(), id: \.element.id) { index, log in
                             HStack {
-                                Spacer().frame(width: 60)
-                                Text(lap)
+                                Spacer().frame(width: 40)
+                                
+                                Text("\(index + 1)セット (\(log.durationMinutes)分集中⏳) \(log.date.formatted(date: .omitted, time: .shortened))〜")
                                     .font(.subheadline)
                                     .foregroundColor(.text)
                                 Spacer()
@@ -117,8 +121,18 @@ struct PomodoroView: View {
                 isRunning = false
             }
         }
+        .onAppear {
+            if timeRemaining == 0 {
+                timeRemaining = getWorkMinutes(for: todayCondition) * 60
+            }
+        }
+        .onChange(of: todayCondition) {
+            if !isRunning && !isBreakTime {
+                timeRemaining = getWorkMinutes(for: todayCondition) * 60
+            }
+        }
     }
-    
+
     func playSound(soundName: String, type: String) {
         if let path = Bundle.main.path(forResource: soundName, ofType: type) {
             do {
@@ -128,7 +142,7 @@ struct PomodoroView: View {
                 print("音の再生に失敗しました")
             }
         } else {
-            print("「\(soundName).\(type)」が見つかりません！ドラッグ＆ドロップでXcodeに入れましたか？")
+            print("「\(soundName).\(type)」が見つかりません！")
         }
     }
 }
